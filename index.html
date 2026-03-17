@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Vision Pro 沉浸式体验</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-title" content="Vision Pro">
+</head>
+<body>
+    <!-- 主容器 -->
+    <div id="app-container">
+        <!-- 3D 画布 -->
+        <canvas id="webgl-canvas"></canvas>
+
+        <!-- UI 覆盖层 -->
+        <div id="ui-layer">
+            <!-- 欢迎面板 -->
+            <div class="floating-panel welcome-panel" id="welcome-panel">
+                <div class="panel-content">
+                    <h1 class="glow-text">欢迎来到空间计算</h1>
+                    <p class="subtitle">使用您的视线选择，手指轻点确认</p>
+                    <div class="gesture-hints">
+                        <div class="hint">
+                            <span class="hint-icon">👁️</span>
+                            <span>注视选择</span>
+                        </div>
+                        <div class="hint">
+                            <span class="hint-icon">👆</span>
+                            <span>捏合确认</span>
+                        </div>
+                        <div class="hint">
+                            <span class="hint-icon">✋</span>
+                            <span>手掌滚动</span>
+                        </div>
+                    </div>
+                    <button class="spatial-button" id="start-btn">
+                        <span class="button-glow"></span>
+                        开始探索
+                    </button>
+                </div>
+            </div>
+
+            <!-- 主控制面板 -->
+            <div class="floating-panel control-panel hidden" id="control-panel">
+                <div class="panel-header">
+                    <h2>控制面板</h2>
+                    <button class="close-btn" id="close-panel">&times;</button>
+                </div>
+                <div class="panel-content">
+                    <div class="control-group">
+                        <label>环境模式</label>
+                        <div class="button-row">
+                            <button class="mode-btn active" data-mode="cosmos">宇宙</button>
+                            <button class="mode-btn" data-mode="ocean">海洋</button>
+                            <button class="mode-btn" data-mode="forest">森林</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label>粒子密度</label>
+                        <input type="range" id="density-slider" min="100" max="5000" value="2000">
+                    </div>
+                    <div class="control-group">
+                        <label>颜色主题</label>
+                        <div class="color-picker">
+                            <div class="color-option active" data-color="purple" style="background: linear-gradient(135deg, #667eea, #764ba2)"></div>
+                            <div class="color-option" data-color="blue" style="background: linear-gradient(135deg, #00c6ff, #0072ff)"></div>
+                            <div class="color-option" data-color="sunset" style="background: linear-gradient(135deg, #f093fb, #f5576c)"></div>
+                            <div class="color-option" data-color="emerald" style="background: linear-gradient(135deg, #4facfe, #00f2fe)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 信息卡片 -->
+            <div class="info-card hidden" id="info-card">
+                <div class="card-content">
+                    <h3 id="card-title">探索发现</h3>
+                    <p id="card-description">这是一个关于空间计算的演示</p>
+                </div>
+            </div>
+
+            <!-- 底部导航 -->
+            <nav class="spatial-nav hidden" id="spatial-nav">
+                <button class="nav-item active" data-view="home">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">主页</span>
+                </button>
+                <button class="nav-item" data-view="gallery">
+                    <span class="nav-icon">🖼️</span>
+                    <span class="nav-label">画廊</span>
+                </button>
+                <button class="nav-item" data-view="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">设置</span>
+                </button>
+            </nav>
+
+            <!-- 画廊视图 -->
+            <div class="floating-panel gallery-panel hidden" id="gallery-panel">
+                <div class="panel-header">
+                    <h2>3D 画廊</h2>
+                    <button class="close-btn" id="close-gallery">&times;</button>
+                </div>
+                <div class="gallery-grid">
+                    <div class="gallery-item" data-scene="nebula">
+                        <div class="gallery-thumbnail" style="background: linear-gradient(135deg, #667eea, #764ba2)"></div>
+                        <span>星云</span>
+                    </div>
+                    <div class="gallery-item" data-scene="aurora">
+                        <div class="gallery-thumbnail" style="background: linear-gradient(135deg, #00c6ff, #0072ff)"></div>
+                        <span>极光</span>
+                    </div>
+                    <div class="gallery-item" data-scene="galaxy">
+                        <div class="gallery-thumbnail" style="background: linear-gradient(135deg, #f093fb, #f5576c)"></div>
+                        <span>星系</span>
+                    </div>
+                    <div class="gallery-item" data-scene="quantum">
+                        <div class="gallery-thumbnail" style="background: linear-gradient(135deg, #4facfe, #00f2fe)"></div>
+                        <span>量子场</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设置视图 -->
+            <div class="floating-panel settings-panel hidden" id="settings-panel">
+                <div class="panel-header">
+                    <h2>设置</h2>
+                    <button class="close-btn" id="close-settings">&times;</button>
+                </div>
+                <div class="panel-content">
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="audio-toggle" checked>
+                            空间音频
+                        </label>
+                    </div>
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="particles-toggle" checked>
+                            粒子效果
+                        </label>
+                    </div>
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="motion-toggle" checked>
+                            动态效果
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载指示器 -->
+        <div class="loading-overlay" id="loading-overlay">
+            <div class="loading-spinner"></div>
+            <p>正在加载空间体验...</p>
+        </div>
+    </div>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/webxr-module.js"></script>
+</body>
+</html>
